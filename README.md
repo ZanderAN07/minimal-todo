@@ -1,6 +1,16 @@
-# Sites Worker ESM starter
+# Minimal Todo
 
-Use this starter for a static microsite, click counter, or simple internal UI whose state is browser-scoped. It has no dependencies and needs no install.
+Minimal Todo is a browser-based task manager with inbox, today, upcoming, and completed views.
+
+## Language
+
+The app opens in Simplified Chinese by default. Select **English** in the top bar or open `/?lang=en` to use the English interface. Select **中文** to switch back.
+
+Tasks and projects are stored in your browser. Both languages use the same data on the same site, and switching languages keeps the text you entered.
+
+## Build and publish
+
+The worker has no dependencies to install.
 
 Edit `worker/index.js`, then publish through the Sites hosting workflow with this starter's build and validation in `commands`.
 
