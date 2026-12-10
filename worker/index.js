@@ -1,3 +1,93 @@
+const englishText = {
+  "清单 · 轻松安排每一天": "Minimal Todo · Plan your day",
+  "清单": "Minimal Todo",
+  "工作区": "Workspace",
+  "收件箱": "Inbox",
+  "今天": "Today",
+  "即将到来": "Upcoming",
+  "已完成": "Completed",
+  "我的项目": "My projects",
+  "新建项目": "New project",
+  "为重要的事留出空间。": "Make time for what matters.",
+  "任务仅保存在当前浏览器。": "Tasks are saved in this browser.",
+  "打开菜单": "Open menu",
+  "搜索任务…  /": "Search tasks…  /",
+  "搜索任务": "Search tasks",
+  "把想做的事，放在这里。": "Keep track of what you want to do.",
+  "添加任务": "Add task",
+  "待完成": "Open",
+  "任务": "Tasks",
+  "一切就绪": "All clear",
+  "从添加一项任务开始吧。": "Start by adding a task.",
+  "关闭": "Close",
+  "任务名称": "Task name",
+  "例如：完成本周计划": "e.g. Finish this week’s plan",
+  "备注": "Notes",
+  "补充一点细节…": "Add some details…",
+  "链接 / 网站": "Link or website",
+  "截止日期": "Due date",
+  "优先级": "Priority",
+  "普通": "Normal",
+  "低": "Low",
+  "中": "Medium",
+  "高": "High",
+  "项目": "Project",
+  "删除任务": "Delete task",
+  "按 Enter 保存": "Press Enter to save",
+  "保存任务": "Save task",
+  "专注今天需要完成的事。": "Focus on what needs to get done today.",
+  "提前看见接下来的安排。": "See what’s coming up.",
+  "看看自己已经走了多远。": "See what you’ve accomplished.",
+  "为这个项目安排下一步。": "Plan the next steps for this project.",
+  "搜索结果": "Search results",
+  "找到与你的关键词相关的任务。": "Tasks matching your search.",
+  "已完成任务": "Completed tasks",
+  "没有找到任务": "No tasks found",
+  "还没有已完成任务": "No completed tasks yet",
+  "换个关键词再试试。": "Try a different search term.",
+  "完成第一项任务后，它会出现在这里。": "Your first completed task will appear here.",
+  "标记为未完成": "Mark as incomplete",
+  "完成任务": "Complete task",
+  "已恢复任务": "Task reopened",
+  "高优先级": "High priority",
+  "中优先级": "Medium priority",
+  "低优先级": "Low priority",
+  "编辑任务": "Edit task",
+  "删除这项任务？": "Delete this task?",
+  "任务已删除": "Task deleted",
+  "打开链接预览": "Open link",
+  "请输入有效的 http 或 https 链接": "Enter a valid HTTP or HTTPS link",
+  "任务已更新": "Task updated",
+  "任务已添加": "Task added",
+  "项目名称（留空并确认以删除项目）": "Project name (leave blank and confirm to delete the project)",
+  "删除项目“{name}”？其中的任务会移到收件箱。": "Delete project “{name}”? Its tasks will move to the Inbox.",
+  "新项目名称": "New project name",
+};
+
+Object.assign(englishText, {
+  "开始": "Start", "分组": "Groups", "新建分组": "New group", "编辑分组": "Edit group",
+  "分组名称": "Group name", "例如：工作、生活": "e.g. Work or personal",
+  "无分组": "No group", "保存分组": "Save group", "删除分组": "Delete group",
+  "确认删除分组": "Confirm group deletion", "分组已创建": "Group created",
+  "分组已更新": "Group updated", "分组已删除，任务已保留": "Group deleted; tasks kept",
+  "还没有可开始的任务": "No task to start yet", "当前任务": "Current task",
+  "换一项": "Switch task", "下一步（可选）": "Next step (optional)",
+  "一个能马上动手的动作": "One action you can do now",
+  "例如：打开文档，写下第一句": "e.g. Open the document and write one sentence",
+  "写一个能马上动手的动作": "Write one action you can do now",
+  "打开相关链接": "Open related link", "不计时": "No timer",
+  "直接开始": "Start now", "正在进行": "In progress", "已暂停": "Paused",
+  "本次时段结束": "Session finished", "本次时段已结束": "Session ended",
+  "暂停": "Pause", "继续": "Resume", "结束": "End", "再做一段": "Another session",
+  "休息一下": "Take a break", "休息一下，准备好再继续": "Take a break and resume when ready",
+  "任务已完成": "Task completed", "开始这项任务": "Start this task",
+  "暂无任务": "No tasks yet", "5 分钟": "5 min", "15 分钟": "15 min",
+  "25 分钟": "25 min", "分钟": "min", "项": "tasks",
+  "分组已删除，任务已保留": "Group deleted; tasks kept",
+  "删除项目“": "Delete project “",
+  "”？其中的任务会移到收件箱。": "”? Its tasks will move to the Inbox."
+});
+
 import {rankTasks,pickFocusTask,startSession,elapsedMs,pauseSession,resumeSession,settleSession,finishSession,normalizeState,selectFocusState,persistFocus} from './focus.js';
 const focusScript=[rankTasks,pickFocusTask,startSession,elapsedMs,pauseSession,resumeSession,settleSession,finishSession,normalizeState,selectFocusState,persistFocus].map(fn=>fn.toString()).join('\n');
 const page = String.raw`<!doctype html>
@@ -52,6 +142,21 @@ load();render();window.addEventListener('storage',function(e){try{if(e.key===KEY
 })();
 </script></body></html>`;
 
+
+function renderPage(english) {
+  const languageLink = english
+    ? '<a class="language-link" href="/" lang="zh-CN">中文</a>'
+    : '<a class="language-link" href="/?lang=en" lang="en">English</a>';
+  let html = page;
+  if (!english) return html.replace('<span class="today-label" id="topDate">', languageLink + '<span class="today-label" id="topDate">');
+  html = html.replace('<html lang="zh-CN">', '<html lang="en">');
+  for (const [chinese, translation] of Object.entries(englishText).sort((a, b) => b[0].length - a[0].length)) {
+    html = html.replaceAll(chinese, translation);
+  }
+  return html.replaceAll("toLocaleDateString('zh-CN'", "toLocaleDateString('en'")
+    .replace('<span class="today-label" id="topDate">', languageLink + '<span class="today-label" id="topDate">');
+}
+
 function safeUrl(value) {
   let url;
   try { url = new URL(value); } catch { return null; }
@@ -66,4 +171,4 @@ function attrs(tag) { const a={}; for(const m of tag.matchAll(/([\w:-]+)\s*=\s*(
 function meta(html,key){ for(const m of html.matchAll(/<meta\b[^>]*>/gi)){const a=attrs(m[0]);if((a.property||a.name||'').toLowerCase()===key)return decodeEntities(a.content)}return ''; }
 function absolute(base,value){try{const u=new URL(value,base);return ['http:','https:'].includes(u.protocol)?u.href:''}catch{return ''}}
 async function preview(raw){let url=safeUrl(raw);if(!url)return new Response(JSON.stringify({error:'Invalid URL'}),{status:400,headers:{'content-type':'application/json'}});let res;for(let i=0;i<4;i++){res=await fetch(url.href,{redirect:'manual',headers:{'user-agent':'Mozilla/5.0 (compatible; MinimalTodoPreview/1.0)','accept':'text/html'},signal:AbortSignal.timeout(6000)});if(res.status>=300&&res.status<400){const next=safeUrl(new URL(res.headers.get('location')||'',url).href);if(!next)return new Response(JSON.stringify({error:'Unsafe redirect'}),{status:400});url=next;continue}break}if(!res||!res.ok||res.status>=300)throw Error('Preview unavailable');const type=res.headers.get('content-type')||'';if(!type.includes('text/html'))throw Error('Not HTML');const reader=res.body.getReader();let html='',bytes=0;const decoder=new TextDecoder();while(bytes<200000){const {done,value}=await reader.read();if(done)break;bytes+=value.byteLength;html+=decoder.decode(value,{stream:true});if(bytes>=200000)break}reader.cancel().catch(()=>{});const title=meta(html,'og:title')||meta(html,'twitter:title')||decodeEntities(html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1]);const description=meta(html,'og:description')||meta(html,'description')||meta(html,'twitter:description');const image=absolute(url,meta(html,'og:image')||meta(html,'twitter:image'));const link=Array.from(html.matchAll(/<link\b[^>]*>/gi)).map(m=>attrs(m[0])).find(a=>(a.rel||'').toLowerCase().includes('icon'));const icon=absolute(url,link?.href||'/favicon.ico');return new Response(JSON.stringify({title:title||url.hostname,description,image,icon,domain:url.hostname}),{headers:{'content-type':'application/json; charset=utf-8','cache-control':'public,max-age=3600'}})}
-export default { async fetch(request){const url=new URL(request.url);if(url.pathname==='/api/preview'){try{return await preview(url.searchParams.get('url')||'')}catch{return new Response(JSON.stringify({error:'Preview unavailable'}),{status:502,headers:{'content-type':'application/json'}})}}if(url.pathname==='/')return new Response(page,{headers:{'content-type':'text/html; charset=utf-8','cache-control':'no-store'}});return new Response('Not found',{status:404})} };
+export default { async fetch(request){const url=new URL(request.url);if(url.pathname==='/api/preview'){try{return await preview(url.searchParams.get('url')||'')}catch{return new Response(JSON.stringify({error:'Preview unavailable'}),{status:502,headers:{'content-type':'application/json'}})}}if(url.pathname==='/')return new Response(renderPage(url.searchParams.get('lang')==='en'),{headers:{'content-type':'text/html; charset=utf-8','cache-control':'no-store'}});return new Response('Not found',{status:404})} };

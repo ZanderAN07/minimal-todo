@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { Script } from 'node:vm';
 import worker from '../worker/index.js';
 
 test('serves Chinese todo app with local task controls', async () => {
@@ -31,6 +32,26 @@ test('has a start workspace with a next step and focus controls', async () => {
   assert.match(html, /id="focusClock"/);
   assert.match(html, /id="focusStart"/);
   assert.match(html, /id="focusPause"/);
+});
+
+test('English and Chinese views share task storage and keep the start workspace', async () => {
+  const english = await (await worker.fetch(new Request('https://example.com/?lang=en'))).text();
+  const chinese = await (await worker.fetch(new Request('https://example.com/'))).text();
+  assert.match(english, /<html lang="en">/);
+  assert.match(english, /Inbox/);
+  assert.match(english, /Add task/);
+  assert.match(english, /Start/);
+  assert.match(english, /Next step/);
+  assert.match(english, /Search results/);
+  assert.match(english, /Delete project “/);
+  assert.match(english, /Its tasks will move to the Inbox/);
+  assert.match(english, /href="\/" lang="zh-CN">中文/);
+  assert.match(chinese, /href="\/\?lang=en" lang="en">English/);
+  for (const html of [english, chinese]) {
+    const [, script] = html.match(/<script>([\s\S]*?)<\/script>/);
+    assert.match(script, /KEY='minimal-todo-v1'/);
+    assert.doesNotThrow(() => new Script(script));
+  }
 });
 
 test('rejects private preview targets', async () => {
