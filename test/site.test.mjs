@@ -25,7 +25,8 @@ test('has a start workspace with a next step and focus controls', async () => {
   const res = await worker.fetch(new Request('https://example.com/'));
   const html = await res.text();
   assert.match(html, /data-view="focus"/);
-  assert.match(html, /from '\/focus\.js'/);
+  assert.match(html, /function startSession\(/);
+  assert.doesNotMatch(html, /from '\/focus\.js'/);
   assert.match(html, /id="nextStep"/);
   assert.match(html, /id="focusClock"/);
   assert.match(html, /id="focusStart"/);

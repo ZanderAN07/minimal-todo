@@ -22,9 +22,20 @@ export function normalizeState(raw) {
   };
 }
 
-export function pickFocusTask(tasks, selectedTaskId, today) {
+export function pickFocusTask(tasks, selectedTaskId, today, sessionTaskId = null) {
   const ranked = rankTasks(tasks, today);
-  return ranked.find(task => task.id === selectedTaskId) || ranked[0] || null;
+  return ranked.find(task => task.id === sessionTaskId)
+    || ranked.find(task => task.id === selectedTaskId)
+    || ranked[0] || null;
+}
+
+export function selectFocusState(focus, taskId) {
+  if (focus.selectedTaskId === taskId) return focus;
+  return { selectedTaskId: taskId, session: null };
+}
+
+export function persistFocus(storage, key, focus) {
+  storage.setItem(key, JSON.stringify(focus));
 }
 
 export function startSession(taskId, now, durationMs) {

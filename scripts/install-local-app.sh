@@ -58,7 +58,7 @@ chmod +x "$executable"
 existing_pid="$(/usr/sbin/lsof -tiTCP:43127 -sTCP:LISTEN | /usr/bin/head -1 || true)"
 if [[ -n "$existing_pid" ]]; then
   existing_command="$(/bin/ps -p "$existing_pid" -o command= || true)"
-  if [[ "$existing_command" != *'/Contents/Resources/local/server.mjs'* ]]; then
+  if [[ "$existing_command" != *"$resources/local/server.mjs"* ]]; then
     echo 'Port 43127 is used by another program.' >&2
     exit 1
   fi

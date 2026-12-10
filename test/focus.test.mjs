@@ -4,6 +4,7 @@ import {
   rankTasks, pickFocusTask, startSession, elapsedMs,
   pauseSession, resumeSession, settleSession, finishSession,
   normalizeState,
+  selectFocusState, persistFocus,
 } from '../worker/focus.js';
 
 const tasks = [
@@ -20,6 +21,11 @@ test('suggests overdue then today before later tasks and excludes completed task
 test('honors a manually selected active task and falls back when it is completed', () => {
   assert.equal(pickFocusTask(tasks, 'later', '2026-12-09')?.id, 'later');
   assert.equal(pickFocusTask(tasks, 'done', '2026-12-09')?.id, 'overdue');
+});
+
+test('keeps the timed task visible when a more urgent task arrives', () => {
+  const changed = [{ id: 'urgent', title: 'Urgent', date: '2026-12-07', done: false }, ...tasks];
+  assert.equal(pickFocusTask(changed, null, '2026-12-09', 'today')?.id, 'today');
 });
 
 test('timer pauses without counting time away, then resumes', () => {
@@ -54,4 +60,20 @@ test('loads old tasks, groups and projects without new focus fields', () => {
   assert.deepEqual(migrated.groups, old.groups);
   assert.deepEqual(migrated.projects, old.projects);
   assert.deepEqual(migrated.focus, { selectedTaskId: null, session: null });
+});
+
+test('selecting the timed task again preserves its session', () => {
+  const session = startSession('today', 1_000, 300_000);
+  const focus = { selectedTaskId: 'today', session };
+  assert.deepEqual(selectFocusState(focus, 'today'), focus);
+  assert.deepEqual(selectFocusState(focus, 'later'), { selectedTaskId: 'later', session: null });
+});
+
+test('a timer update cannot overwrite tasks saved by another window', () => {
+  const values = new Map();
+  const storage = { setItem: (key, value) => values.set(key, value), getItem: key => values.get(key) || null };
+  storage.setItem('tasks', JSON.stringify({ tasks: [{ id: 'new', title: 'From another window' }] }));
+  persistFocus(storage, 'focus', { selectedTaskId: 'new', session: startSession('new', 1_000, null) });
+  assert.deepEqual(JSON.parse(storage.getItem('tasks')).tasks, [{ id: 'new', title: 'From another window' }]);
+  assert.equal(JSON.parse(storage.getItem('focus')).selectedTaskId, 'new');
 });
