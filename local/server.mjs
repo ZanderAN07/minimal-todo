@@ -1,4 +1,5 @@
 import http from 'node:http';
+import { readFile } from 'node:fs/promises';
 import worker from '../worker/index.js';
 
 export const PORT = 43127;
@@ -16,6 +17,13 @@ export function createLocalServer() {
     if (request.url === '/__health') {
       response.writeHead(200, { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' });
       response.end('minimal-todo-local-v1');
+      return;
+    }
+
+    if (request.url === '/focus.js' && (request.method === 'GET' || request.method === 'HEAD')) {
+      const script = await readFile(new URL('../worker/focus.js', import.meta.url));
+      response.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'no-store' });
+      response.end(request.method === 'HEAD' ? undefined : script);
       return;
     }
 

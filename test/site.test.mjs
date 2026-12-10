@@ -21,6 +21,17 @@ test('offers top-level groups without decorative copy', async () => {
   assert.doesNotMatch(html, /为重要的事留出空间|任务仅保存在当前浏览器|YOUR SPACE|把想做的事，放在这里/);
 });
 
+test('has a start workspace with a next step and focus controls', async () => {
+  const res = await worker.fetch(new Request('https://example.com/'));
+  const html = await res.text();
+  assert.match(html, /data-view="focus"/);
+  assert.match(html, /from '\/focus\.js'/);
+  assert.match(html, /id="nextStep"/);
+  assert.match(html, /id="focusClock"/);
+  assert.match(html, /id="focusStart"/);
+  assert.match(html, /id="focusPause"/);
+});
+
 test('rejects private preview targets', async () => {
   for (const url of ['http://localhost/', 'http://127.0.0.1/', 'https://192.168.1.1/', 'file:///etc/passwd']) {
     const res = await worker.fetch(new Request('https://example.com/api/preview?url=' + encodeURIComponent(url)));
