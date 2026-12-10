@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { Script } from 'node:vm';
 import worker from '../worker/index.js';
 
 test('serves Chinese todo app with local task controls', async () => {
@@ -10,6 +11,26 @@ test('serves Chinese todo app with local task controls', async () => {
   assert.match(html, /今天/);
   assert.match(html, /localStorage/);
   assert.match(html, /添加任务/);
+});
+
+test('serves an English interface with a link back to Chinese', async () => {
+  const url = 'https://example.com/';
+  const english = await (await worker.fetch(new Request(url + '?lang=en'))).text();
+  const chinese = await (await worker.fetch(new Request(url))).text();
+
+  assert.match(english, /<html lang="en">/);
+  assert.match(english, /Inbox/);
+  assert.match(english, /Add task/);
+  assert.match(english, /Search results/);
+  assert.match(english, /Delete project “\{name\}”/);
+  assert.match(english, /href="\/" lang="zh-CN">中文/);
+  assert.match(chinese, /href="\/\?lang=en" lang="en">English/);
+
+  for (const html of [english, chinese]) {
+    const [, script] = html.match(/<script>([\s\S]*?)<\/script>/);
+    assert.match(script, /KEY='minimal-todo-v1'/);
+    assert.doesNotThrow(() => new Script(script));
+  }
 });
 
 test('rejects private preview targets', async () => {
