@@ -12,6 +12,15 @@ test('serves Chinese todo app with local task controls', async () => {
   assert.match(html, /添加任务/);
 });
 
+test('offers top-level groups without decorative copy', async () => {
+  const res = await worker.fetch(new Request('https://example.com/'));
+  const html = await res.text();
+  assert.match(html, /新建分组/);
+  assert.match(html, /taskGroup/);
+  assert.match(html, /groupBackdrop/);
+  assert.doesNotMatch(html, /为重要的事留出空间|任务仅保存在当前浏览器|YOUR SPACE|把想做的事，放在这里/);
+});
+
 test('rejects private preview targets', async () => {
   for (const url of ['http://localhost/', 'http://127.0.0.1/', 'https://192.168.1.1/', 'file:///etc/passwd']) {
     const res = await worker.fetch(new Request('https://example.com/api/preview?url=' + encodeURIComponent(url)));
