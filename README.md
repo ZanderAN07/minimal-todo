@@ -1,28 +1,9 @@
-# Sites Worker ESM starter
+# 清单（本地版）
 
-Use this starter for a static microsite, click counter, or simple internal UI whose state is browser-scoped. It has no dependencies and needs no install.
+双击 `~/Applications/清单.app`，会在 Chrome 的独立窗口中打开。任务、分组和项目保存在本机 Chrome 的站点数据中；无需登录或网络连接。链接预览在联网时读取目标网站的公开信息，离线时仍可保存链接。
 
-Edit `worker/index.js`, then publish through the Sites hosting workflow with this starter's build and validation in `commands`.
+也可以先启动应用，再在同一个 Chrome 个人资料的普通标签页打开 [本机地址](http://127.0.0.1:43127/)；这两种入口共用同一份数据。
 
-The build copies only `worker/index.js` and `.openai/hosting.json`. Do not add standalone asset files. Embed any essential raster bytes in `worker/index.js` and serve or reference them as a data URL.
+源码在此目录。修改后运行 `zsh scripts/install-local-app.sh` 重新安装本地应用。运行 `npm test` 检查功能。
 
-Pass these argument arrays as `commands`:
-
-```json
-[
-  ["bash", "scripts/build.sh"],
-  ["node", "scripts/validate-artifact.mjs"]
-]
-```
-
-The deterministic build produces:
-
-```text
-dist/
-├── .openai/
-│   └── hosting.json
-└── server/
-    └── index.js
-```
-
-`dist/server/index.js` is an ES module with a default export containing `fetch(request, env, ctx)`. Edit `worker/index.js`, not the generated file under `dist/`.
+本地服务只监听 `127.0.0.1:43127`。应用启动后服务会在后台运行；需要手动停止时，运行 `lsof -tiTCP:43127 -sTCP:LISTEN | xargs kill`。
